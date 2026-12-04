@@ -1,0 +1,16 @@
+# Dependency folder (installed via npm)
+node_modules/
+
+# Environment file with real values (never commit secrets)
+.env
+
+# Playwright output folders
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.auth/
+
+# OS and editor temporary files
+.DS_Store
+Thumbs.db
