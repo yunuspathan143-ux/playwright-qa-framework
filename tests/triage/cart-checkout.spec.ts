@@ -1,3 +1,15 @@
+// ============================================================================
+// Part 6 (Flaky Test Triage) - Corrected version of the junior engineer's spec
+//
+// Summary of the 6 fixes applied (see docs/TRIAGE.md for full details):
+// 1. Removed `mode: 'serial'` and shared `let cartCount` so each test is independent.
+// 2. Used our `storageState` role fixture (`sauce-auth.fixture.ts`) for automatic login.
+// 3. Removed `waitForTimeout(3000)` hard sleep and relied on Playwright auto-waiting.
+// 4. Replaced `.count()` / `.textContent()` with auto-retrying web-first assertions (`toHaveText`).
+// 5. Removed `{ force: true }` on Checkout so real UI blocking issues are not hidden.
+// 6. Replaced brittle XPath/CSS selectors with Page Objects using built-in locators only.
+// ============================================================================
+
 // Import our custom role fixture (defaults to standard_user storageState)
 import { test, expect } from '../../fixtures/sauce-auth.fixture';
 // Import Page Objects (uses built-in locators only, no CSS/XPath)
