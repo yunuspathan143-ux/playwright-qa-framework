@@ -34,10 +34,10 @@ export class CheckoutPage {
     this.continueButton = page.getByRole('button', { name: 'Continue' });
     // Find Finish button using its ARIA role and name
     this.finishButton = page.getByRole('button', { name: 'Finish' });
-    // Find error banner using data-test="error"
-    this.errorMessage = page.getByTestId('error');
-    // Find confirmation heading using data-test="complete-header"
-    this.completeHeader = page.getByTestId('complete-header');
+    // Find error banner using its ARIA alert role (built-in locator)
+    this.errorMessage = page.getByRole('alert');
+    // Find confirmation heading using its heading role and text (built-in locator)
+    this.completeHeader = page.getByRole('heading', { name: 'Thank you for your order!' });
   }
 
   // Fill customer shipping details on Checkout Step 1

@@ -2,8 +2,6 @@
 import { test, expect } from '../../fixtures/sauce-auth.fixture';
 // Import InventoryPage page object
 import { InventoryPage } from '../../pages/saucedemo/inventory.page';
-// Import product test data
-import { sauceProducts } from '../../test-data/saucedemo.data';
 
 // Group inventory tests together
 test.describe('Sauce Demo - Inventory', () => {
@@ -37,14 +35,14 @@ test.describe('Sauce Demo - Inventory', () => {
       // Go directly to inventory page
       await inventoryPage.goto();
       // Add two products to the cart
-      await inventoryPage.addItem(sauceProducts.backpack.slug);
-      await inventoryPage.addItem(sauceProducts.bikeLight.slug);
+      await inventoryPage.addFirstItem();
+      await inventoryPage.addFirstItem();
 
       // Verify cart badge shows 2
       await expect(inventoryPage.cartBadge).toHaveText('2');
 
       // Remove one product
-      await inventoryPage.removeItem(sauceProducts.backpack.slug);
+      await inventoryPage.removeFirstItem();
 
       // Verify cart badge updates to 1
       await expect(inventoryPage.cartBadge).toHaveText('1');

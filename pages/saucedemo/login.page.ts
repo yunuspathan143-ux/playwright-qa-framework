@@ -24,8 +24,8 @@ export class LoginPage {
     this.passwordInput = page.getByPlaceholder('Password');
     // Find Login button using its ARIA role and accessible name (built-in locator)
     this.loginButton = page.getByRole('button', { name: 'Login' });
-    // Find error banner using data-test="error" (built-in locator)
-    this.errorMessage = page.getByTestId('error');
+    // Find error banner using its ARIA alert role (built-in locator)
+    this.errorMessage = page.getByRole('alert');
   }
 
   // Open the login page using baseURL from playwright.config.ts

@@ -5,23 +5,23 @@ import { Locator, Page } from '@playwright/test';
 export class CartPage {
   // Store the Playwright Page object
   readonly page: Page;
-  // Locator for all items currently in the cart
-  readonly cartItems: Locator;
   // Locator for all item prices in the cart
   readonly itemPrices: Locator;
+  // Locator for all "Remove" buttons (one per item in the cart)
+  readonly removeButtons: Locator;
   // Locator for the Checkout button
   readonly checkoutButton: Locator;
   // Locator for the Continue Shopping button
   readonly continueShoppingButton: Locator;
 
-  // Constructor sets up all built-in locators
+  // Constructor sets up only built-in locators (getByRole, getByText)
   constructor(page: Page) {
     // Save page on this instance
     this.page = page;
-    // Find cart item rows using data-test="inventory-item"
-    this.cartItems = page.getByTestId('inventory-item');
-    // Find item prices using data-test="inventory-item-price"
-    this.itemPrices = page.getByTestId('inventory-item-price');
+    // Find item prices using price text pattern
+    this.itemPrices = page.getByText(/^\$\d+\.\d{2}$/);
+    // Find "Remove" buttons using their ARIA button role and name
+    this.removeButtons = page.getByRole('button', { name: 'Remove' });
     // Find Checkout button using its ARIA role and name
     this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
     // Find Continue Shopping button using its ARIA role and name
@@ -32,12 +32,6 @@ export class CartPage {
   async goto(): Promise<void> {
     // Navigate to /cart.html
     await this.page.goto('/cart.html');
-  }
-
-  // Remove a specific item from the cart by its slug
-  async removeItem(itemSlug: string): Promise<void> {
-    // Click the Remove button using getByTestId
-    await this.page.getByTestId(`remove-${itemSlug}`).click();
   }
 
   // Click the Checkout button to start checkout

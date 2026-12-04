@@ -2,8 +2,6 @@
 import { test, expect } from '../../fixtures/sauce-auth.fixture';
 // Import InventoryPage page object
 import { InventoryPage } from '../../pages/saucedemo/inventory.page';
-// Import product test data
-import { sauceProducts } from '../../test-data/saucedemo.data';
 
 // Use performance_glitch_user for this file (logs in once per worker)
 test.use({ role: 'performance_glitch_user' });
@@ -27,7 +25,7 @@ test.describe('Sauce Demo - Performance Glitch User', () => {
       await expect(inventoryPage.pageTitle).toHaveText('Products', { timeout: 15_000 });
 
       // Add an item and verify cart badge updates
-      await inventoryPage.addItem(sauceProducts.backpack.slug);
+      await inventoryPage.addFirstItem();
       await expect(inventoryPage.cartBadge).toHaveText('1');
     },
   );

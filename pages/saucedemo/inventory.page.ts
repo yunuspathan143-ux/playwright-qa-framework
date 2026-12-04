@@ -9,31 +9,31 @@ export class InventoryPage {
   readonly pageTitle: Locator;
   // Locator for the sort dropdown
   readonly sortDropdown: Locator;
-  // Locator for all product names on the page
-  readonly itemNames: Locator;
   // Locator for all product prices on the page
   readonly itemPrices: Locator;
-  // Locator for the shopping cart icon link
-  readonly cartLink: Locator;
-  // Locator for the number badge on the cart icon
+  // Locator for the shopping cart link/badge showing item count
   readonly cartBadge: Locator;
+  // Locator for all "Add to cart" buttons on the page
+  readonly addToCartButtons: Locator;
+  // Locator for all "Remove" buttons on the page
+  readonly removeButtons: Locator;
 
-  // Constructor sets up all built-in locators
+  // Constructor sets up only built-in locators (getByRole, getByText)
   constructor(page: Page) {
     // Save page on this instance
     this.page = page;
-    // Find page title using data-test="title"
-    this.pageTitle = page.getByTestId('title');
-    // Find sort dropdown using data-test="product-sort-container"
-    this.sortDropdown = page.getByTestId('product-sort-container');
-    // Find all product name elements using data-test="inventory-item-name"
-    this.itemNames = page.getByTestId('inventory-item-name');
-    // Find all product price elements using data-test="inventory-item-price"
-    this.itemPrices = page.getByTestId('inventory-item-price');
-    // Find shopping cart link using data-test="shopping-cart-link"
-    this.cartLink = page.getByTestId('shopping-cart-link');
-    // Find shopping cart badge using data-test="shopping-cart-badge"
-    this.cartBadge = page.getByTestId('shopping-cart-badge');
+    // Find page title using its visible text
+    this.pageTitle = page.getByText('Products');
+    // Find sort dropdown using its ARIA combobox role
+    this.sortDropdown = page.getByRole('combobox');
+    // Find all product price elements using price text pattern
+    this.itemPrices = page.getByText(/^\$\d+\.\d{2}$/);
+    // Find shopping cart badge using its numeric text (built-in getByText locator)
+    this.cartBadge = page.getByText(/^\d+$/);
+    // Find all "Add to cart" buttons using their ARIA button role and name
+    this.addToCartButtons = page.getByRole('button', { name: 'Add to cart' });
+    // Find all "Remove" buttons using their ARIA button role and name
+    this.removeButtons = page.getByRole('button', { name: 'Remove' });
   }
 
   // Open the inventory page directly
@@ -48,22 +48,22 @@ export class InventoryPage {
     await this.sortDropdown.selectOption(optionValue);
   }
 
-  // Add a product to the cart using its data-test slug (e.g., "sauce-labs-backpack")
-  async addItem(itemSlug: string): Promise<void> {
-    // Click the Add to cart button using getByTestId
-    await this.page.getByTestId(`add-to-cart-${itemSlug}`).click();
+  // Add the first available product to the cart
+  async addFirstItem(): Promise<void> {
+    // Click the first "Add to cart" button
+    await this.addToCartButtons.first().click();
   }
 
-  // Remove a product from the cart using its data-test slug
-  async removeItem(itemSlug: string): Promise<void> {
-    // Click the Remove button using getByTestId
-    await this.page.getByTestId(`remove-${itemSlug}`).click();
+  // Remove the first added product from the cart
+  async removeFirstItem(): Promise<void> {
+    // Click the first "Remove" button
+    await this.removeButtons.first().click();
   }
 
-  // Open the shopping cart page
+  // Open the shopping cart page by clicking the cart link
   async openCart(): Promise<void> {
-    // Click the cart icon link
-    await this.cartLink.click();
+    // Click the cart link showing the item count
+    await this.cartBadge.click();
   }
 
   // Return all visible product prices as numbers (for sorting checks)
@@ -72,11 +72,5 @@ export class InventoryPage {
     const priceTexts = await this.itemPrices.allTextContents();
     // Remove "$" and convert each string to a number
     return priceTexts.map((text) => Number(text.replace('$', '').trim()));
-  }
-
-  // Return all visible product names as strings
-  async getItemNames(): Promise<string[]> {
-    // Read the text of every product name element
-    return this.itemNames.allTextContents();
   }
 }

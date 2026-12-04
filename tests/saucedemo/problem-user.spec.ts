@@ -2,8 +2,6 @@
 import { test, expect } from '../../fixtures/sauce-auth.fixture';
 // Import InventoryPage page object
 import { InventoryPage } from '../../pages/saucedemo/inventory.page';
-// Import product test data
-import { sauceProducts } from '../../test-data/saucedemo.data';
 
 // Use problem_user for this file (known UI bugs in Sauce Demo)
 test.use({ role: 'problem_user' });
@@ -26,13 +24,13 @@ test.describe('Sauce Demo - Problem User Known Defects', () => {
 
       // Open inventory page
       await inventoryPage.goto();
-      // Add backpack to cart
-      await inventoryPage.addItem(sauceProducts.backpack.slug);
+      // Add first item to cart
+      await inventoryPage.addFirstItem();
       // Confirm badge shows 1
       await expect(inventoryPage.cartBadge).toHaveText('1');
 
-      // Attempt to remove the backpack (this fails due to the app bug)
-      await inventoryPage.removeItem(sauceProducts.backpack.slug);
+      // Attempt to remove the item (this fails due to the app bug)
+      await inventoryPage.removeFirstItem();
       // Expect badge to disappear once removed
       await expect(inventoryPage.cartBadge).toBeHidden();
     },

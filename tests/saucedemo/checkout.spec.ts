@@ -5,7 +5,7 @@ import { InventoryPage } from '../../pages/saucedemo/inventory.page';
 import { CartPage } from '../../pages/saucedemo/cart.page';
 import { CheckoutPage } from '../../pages/saucedemo/checkout.page';
 // Import test data
-import { checkoutCustomer, sauceProducts } from '../../test-data/saucedemo.data';
+import { checkoutCustomer } from '../../test-data/saucedemo.data';
 
 // Group cart and checkout tests together
 test.describe('Sauce Demo - Cart & Checkout', () => {
@@ -18,13 +18,13 @@ test.describe('Sauce Demo - Cart & Checkout', () => {
 
     // Open inventory page (logged in via storageState)
     await inventoryPage.goto();
-    // Add backpack to cart
-    await inventoryPage.addItem(sauceProducts.backpack.slug);
+    // Add the first product to cart
+    await inventoryPage.addFirstItem();
     // Go to cart
     await inventoryPage.openCart();
 
-    // Verify 1 item is in the cart
-    await expect(cartPage.cartItems).toHaveCount(1);
+    // Verify 1 item is in the cart (1 Remove button)
+    await expect(cartPage.removeButtons).toHaveCount(1);
     // Click Checkout
     await cartPage.proceedToCheckout();
 
@@ -55,7 +55,7 @@ test.describe('Sauce Demo - Cart & Checkout', () => {
 
       // Open inventory page and add an item
       await inventoryPage.goto();
-      await inventoryPage.addItem(sauceProducts.backpack.slug);
+      await inventoryPage.addFirstItem();
       await inventoryPage.openCart();
       await cartPage.proceedToCheckout();
 

@@ -22,8 +22,8 @@ export class TodoPage {
     this.page = page;
     // Find input box using its placeholder text (built-in locator)
     this.newTodoInput = page.getByPlaceholder('What needs to be done?');
-    // Find todo title elements using data-testid="todo-title" (built-in locator)
-    this.todoTitles = page.getByTestId('todo-title');
+    // Find only todo list items (excluding All/Active/Completed filter items) using built-in roles
+    this.todoTitles = page.getByRole('listitem').filter({ has: page.getByRole('checkbox') });
     // Find "Active" filter link using its ARIA role and name
     this.activeFilterLink = page.getByRole('link', { name: 'Active' });
     // Find "Completed" filter link using its ARIA role and name

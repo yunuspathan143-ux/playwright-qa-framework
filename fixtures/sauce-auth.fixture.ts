@@ -41,25 +41,23 @@ export const test = base.extend<Record<never, never>, SauceWorkerFixtures>({
       // File name includes worker index and role so parallel workers never collide
       const stateFile = path.join(authDir, `worker-${workerInfo.parallelIndex}-${role}.json`);
 
-      // If this worker already logged in for this role, reuse the saved file
-      if (!fs.existsSync(stateFile)) {
-        // Open a fresh browser context with baseURL set
-        const context = await browser.newContext({ baseURL: env.sauceDemoBaseUrl });
-        // Open a new page in that context
-        const page = await context.newPage();
-        // Create LoginPage instance
-        const loginPage = new LoginPage(page);
-        // Go to the login page
-        await loginPage.goto();
-        // Log in with the chosen role and shared password
-        await loginPage.login(role, env.sauceDemoPassword);
-        // Wait until we land on the inventory page before saving session state
-        await expect(page).toHaveURL(/inventory\.html/);
-        // Save cookies and localStorage to the JSON file
-        await context.storageState({ path: stateFile });
-        // Close the temporary setup context
-        await context.close();
-      }
+      // Log in once per worker for this run (worker-scoped so it never runs per test)
+      // Open a fresh browser context with baseURL set
+      const context = await browser.newContext({ baseURL: env.sauceDemoBaseUrl });
+      // Open a new page in that context
+      const page = await context.newPage();
+      // Create LoginPage instance
+      const loginPage = new LoginPage(page);
+      // Go to the login page
+      await loginPage.goto();
+      // Log in with the chosen role and shared password
+      await loginPage.login(role, env.sauceDemoPassword);
+      // Wait until we land on the inventory page before saving session state
+      await expect(page).toHaveURL(/inventory\.html/);
+      // Save cookies and localStorage to the JSON file
+      await context.storageState({ path: stateFile });
+      // Close the temporary setup context
+      await context.close();
 
       // Pass the storageState file path to all tests in this worker
       await use(stateFile);

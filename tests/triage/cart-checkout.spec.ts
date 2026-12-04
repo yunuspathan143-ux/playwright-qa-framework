@@ -12,7 +12,7 @@
 
 // Import our custom role fixture (defaults to standard_user storageState)
 import { test, expect } from '../../fixtures/sauce-auth.fixture';
-// Import Page Objects (uses built-in locators only, no CSS/XPath)
+// Import Page Objects (uses getByRole, getByText, getByPlaceholder only)
 import { InventoryPage } from '../../pages/saucedemo/inventory.page';
 import { CartPage } from '../../pages/saucedemo/cart.page';
 // Import product test data
@@ -27,8 +27,8 @@ test.describe('Triage - Fixed Cart & Checkout Specs', () => {
 
     // Go directly to inventory (already logged in via storageState fixture)
     await inventoryPage.goto();
-    // Add Sauce Labs Backpack using built-in getByTestId locator
-    await inventoryPage.addItem(sauceProducts.backpack.slug);
+    // Add the first product using built-in getByRole locator
+    await inventoryPage.addFirstItem();
 
     // Use Playwright's auto-retrying web-first assertion (no waitForTimeout, no .count())
     await expect(inventoryPage.cartBadge).toHaveText('1');
@@ -45,7 +45,7 @@ test.describe('Triage - Fixed Cart & Checkout Specs', () => {
 
       // Set up preconditions inside this test so it can run alone or in parallel
       await inventoryPage.goto();
-      await inventoryPage.addItem(sauceProducts.backpack.slug);
+      await inventoryPage.addFirstItem();
       await inventoryPage.openCart();
 
       // Verify the item price using web-first auto-retrying assertion
