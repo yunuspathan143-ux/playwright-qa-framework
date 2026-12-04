@@ -1,0 +1,80 @@
+# Name of the GitHub Actions workflow
+name: Playwright Tests
+
+# When this workflow runs
+on:
+  # Run on every Pull Request targeting main
+  pull_request:
+    branches: [main]
+  # Run on a nightly schedule (02:00 UTC every day)
+  schedule:
+    - cron: '0 2 * * *'
+  # Allow manual run from the GitHub Actions UI
+  workflow_dispatch:
+
+jobs:
+  # Single job that runs UI + API tests
+  test:
+    # Run on Ubuntu Linux
+    runs-on: ubuntu-latest
+    # Maximum time allowed for the job
+    timeout-minutes: 30
+
+    steps:
+      # Step 1: Download the repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js 20 and cache npm dependencies
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # Step 3: Install exact dependencies from package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Install Chromium browser for Playwright
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      # Step 5: Run typecheck and linter before running tests
+      - name: Run typecheck and lint
+        run: npm run typecheck && npm run lint
+
+      # Step 6: On Pull Requests, run fast @smoke tests only (Sauce Demo + API)
+      - name: Run @smoke tests (Pull Request)
+        if: github.event_name == 'pull_request'
+        run: npx playwright test --grep @smoke
+
+      # Step 7: On nightly schedule or manual run, run ALL Sauce Demo + API tests
+      - name: Run full Sauce Demo and API suite (Nightly / Manual)
+        if: github.event_name != 'pull_request'
+        run: npx playwright test
+
+      # Step 8: Also run TodoMVC tests on nightly schedule or manual run
+      - name: Run TodoMVC suite (Nightly / Manual)
+        if: github.event_name != 'pull_request'
+        env:
+          APP: todomvc
+        run: npx playwright test --project=ui
+
+      # Step 9: Always upload the HTML report (even if tests fail)
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      # Step 10: Upload traces and screenshots only when a test fails
+      - name: Upload failure artifacts (traces & screenshots)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-failures
+          path: test-results/
+          retention-days: 14
