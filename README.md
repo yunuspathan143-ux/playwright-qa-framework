@@ -88,14 +88,14 @@ npx playwright test tests/saucedemo/performance-user.spec.ts
 1. **Add env URL** in `.env.example` and `config/env.ts`.
 2. **Register the app** in `config/apps.ts` (add the new key to `AppName` and `apps` with its `baseUrl`, `testDir`, `testIdAttribute`, `roles`, and `tags`).
 3. **Update `testMatch`** in `playwright.config.ts` for the `ui` project so it points to your new app's test folder when `APP=<newapp>`.
-4. **Create Page Objects** under `pages/<newapp>/` using built-in locators (`getByRole`, `getByPlaceholder`, `getByLabel`, `getByTestId`).
+4. **Create Page Objects** under `pages/<newapp>/` using built-in locators (`getByRole`, `getByText`, `getByPlaceholder`, `getByLabel`).
 5. **Create Tests** under `tests/<newapp>/` and run with `APP=<newapp> npx playwright test --project=ui`.
 
 ---
 
 ## Main Design Decisions
 
-- **Built-in Locators Only:** Every Page Object uses Playwright's recommended built-in locators (`getByRole`, `getByPlaceholder`, `getByTestId`) with zero CSS or XPath selectors.
+- **Built-in Locators Only:** Every Page Object uses Playwright's recommended built-in locators (`getByRole`, `getByText`, `getByPlaceholder`, `getByLabel`) with zero `getByTestId`, CSS, or XPath selectors.
 - **Worker-Scoped `storageState` Fixture:** Logs in **once per worker per role** and saves `worker-<index>-<role>.json` under `.auth/`, keeping tests fast and parallel-safe.
 - **Isolated API Test Data (`try/finally`):** Every API test creates its own booking and cleans it up in `finally`—even if the test fails—so Restful-Booker sleeps/resets never break tests.
 - **Strict TypeScript + Zod:** Catches type bugs at compile time and validates API response shapes at runtime.
@@ -105,6 +105,7 @@ npx playwright test tests/saucedemo/performance-user.spec.ts
 
 ## Additional Documentation
 
+- [GitHub Actions CI Run Proof](https://github.com/yunuspathan143-ux/playwright-qa-framework/actions/workflows/playwright.yml)
 - [Flaky Test Triage & PR Review](docs/TRIAGE.md)
 - [Reliability Challenge Report](docs/RELIABILITY.md)
 - [AI Usage Disclosure](docs/AI_USAGE.md)
